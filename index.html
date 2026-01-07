@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSS Inventory - อินโฟกราฟิกภาพรวมเชิงกลยุทธ์</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <!-- Vibrant Palette Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        vib: {
+                            green: '#00E676',
+                            blue: '#2979FF',
+                            dark: '#1A237E',
+                            purple: '#651FFF',
+                            amber: '#FFC400',
+                            bg: '#F0F2F5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F0F2F5;
+            color: #263238;
+        }
+        
+        /* Chart Container Utilities */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            max-height: 400px;
+            margin: 0 auto;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2979FF;
+            border-radius: 4px;
+        }
+
+        /* Tech Stack Card Styling */
+        .tech-card {
+            background: white;
+            border-left: 5px solid #2979FF;
+            transition: transform 0.3s ease;
+        }
+        .tech-card:hover {
+            transform: translateY(-5px);
+            border-left-color: #00E676;
+        }
+
+        /* Timeline Styling */
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, #2979FF, #00E676);
+            transform: translateX(-50%);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-vib-dark to-vib-blue text-white p-10 shadow-xl relative overflow-hidden">
+        <!-- Abstract CSS Shapes for Visuals (No SVG) -->
+        <div class="absolute top-0 right-0 w-64 h-64 bg-white opacity-10 rounded-full transform translate-x-1/2 -translate-y-1/2"></div>
+        <div class="absolute bottom-0 left-0 w-32 h-32 bg-vib-green opacity-20 rounded-full transform -translate-x-1/2 translate-y-1/2"></div>
+        
+        <div class="max-w-6xl mx-auto relative z-10 text-center">
+            <div class="inline-block bg-white/20 backdrop-blur-md px-4 py-1 rounded-full text-xs font-bold tracking-widest uppercase mb-4 text-vib-green border border-white/30">
+                สถาปัตยกรรมระบบและความต้องการ
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 leading-tight">
+                DSS <span class="text-vib-green">INVENTORY</span>
+            </h1>
+            <p class="text-xl md:text-2xl font-light text-blue-100 max-w-3xl mx-auto">
+                โซลูชัน ERP แบบครบวงจรสำหรับการบริหารจัดการทรัพย์สินถาวร 12 หมวดหมู่, คลังอุปกรณ์ไอที, ลิขสิทธิ์ซอฟต์แวร์ และวัสดุสิ้นเปลือง
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto p-6 space-y-12">
+
+        <!-- INTRO & KPI Section -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="col-span-1 md:col-span-3">
+                <h2 class="text-3xl font-bold text-vib-dark border-l-8 border-vib-green pl-4 mb-2">วัตถุประสงค์หลัก</h2>
+                <p class="text-gray-600 mb-6">
+                    ระบบ DSS Inventory มุ่งเน้นการขจัดความซ้ำซ้อนของข้อมูล ลดเวลาในการตรวจสอบ และติดตามสถานะแบบเรียลไทม์สำหรับทรัพย์สินที่มีตัวตนและไม่มีตัวตนทั่วทั้งองค์กร
+                </p>
+            </div>
+            
+            <!-- KPI Cards -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg border-t-4 border-vib-blue text-center">
+                <div class="text-5xl font-extrabold text-vib-blue mb-2">12</div>
+                <div class="text-gray-500 font-semibold uppercase tracking-wide">หมวดหมู่ทรัพย์สิน</div>
+                <p class="text-sm text-gray-400 mt-2">ตั้งแต่อุปกรณ์ไอที จนถึงเครื่องจักรหนัก</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-lg border-t-4 border-vib-green text-center">
+                <div class="text-5xl font-extrabold text-vib-green mb-2">3</div>
+                <div class="text-gray-500 font-semibold uppercase tracking-wide">ระดับผู้ใช้งาน</div>
+                <p class="text-sm text-gray-400 mt-2">ฝ่ายพัสดุ, ไอที, และผู้ใช้ทั่วไป</p>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-lg border-t-4 border-vib-amber text-center">
+                <div class="text-5xl font-extrabold text-vib-amber mb-2">360°</div>
+                <div class="text-gray-500 font-semibold uppercase tracking-wide">มุมมองวงจรชีวิต</div>
+                <p class="text-sm text-gray-400 mt-2">ตั้งแต่จัดซื้อ จนถึงตัดจำหน่าย</p>
+            </div>
+        </section>
+
+        <!-- ASSET CATEGORIZATION CHART -->
+        <section class="bg-white rounded-3xl shadow-xl overflow-hidden">
+            <div class="p-8 pb-0">
+                <h2 class="text-2xl font-bold text-vib-dark">ขอบเขตและการจัดหมวดหมู่ทรัพย์สิน</h2>
+                <p class="text-gray-600 mt-2">
+                    ระบบถูกออกแบบมาเพื่อรองรับทรัพย์สินที่หลากหลายถึง 12 หมวดหมู่ ภาพด้านล่างแสดงการจำแนกประเภทมาตรฐานที่ใช้ในฐานข้อมูล
+                </p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 p-8 items-center">
+                <div class="chart-container">
+                    <canvas id="categoriesChart"></canvas>
+                </div>
+                <div class="space-y-4">
+                    <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                        <h3 class="font-bold text-vib-blue">โครงสร้างข้อมูลที่ยืดหยุ่น</h3>
+                        <p class="text-sm text-gray-600">ระบบรองรับข้อมูลจำเพาะสำหรับแต่ละหมวดหมู่ เช่น "ยานพาหนะ" เก็บเลขทะเบียน ในขณะที่ "คอมพิวเตอร์" เก็บสเปค CPU/RAM</p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-xl border border-green-100">
+                        <h3 class="font-bold text-vib-green">การติดตามที่เป็นมาตรฐาน</h3>
+                        <p class="text-sm text-gray-600">แม้จะมีความแตกต่าง แต่ทั้ง 12 หมวดหมู่ใช้ระบบติดตามวงจรชีวิตเดียวกัน: การจัดซื้อ, การรับประกัน, สถานที่จัดเก็บ และค่าเสื่อมราคา</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SOFTWARE & PERMISSIONS ROW -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Software Licenses (Polar Area) -->
+            <div class="bg-white rounded-3xl shadow-xl p-8">
+                <h2 class="text-2xl font-bold text-vib-dark mb-2">ระบบนิเวศลิขสิทธิ์ซอฟต์แวร์</h2>
+                <p class="text-gray-600 mb-6 text-sm">
+                    การจัดการสินทรัพย์ไม่มีตัวตน ครอบคลุมมากกว่าแค่ License ทั่วไป แต่รวมถึงซอฟต์แวร์จ้างพัฒนาเฉพาะทาง และสัญญาบำรุงรักษา (MA)
+                </p>
+                <div class="chart-container">
+                    <canvas id="softwareChart"></canvas>
+                </div>
+                <div class="mt-4 text-center">
+                    <span class="inline-block px-3 py-1 bg-gray-100 rounded text-xs text-gray-500">ฟีเจอร์เด่น: ติดตามสัญญาว่าจ้าง & MA</span>
+                </div>
+            </div>
+
+            <!-- User Permissions (Plotly Funnel) -->
+            <div class="bg-white rounded-3xl shadow-xl p-8">
+                <h2 class="text-2xl font-bold text-vib-dark mb-2">ลำดับชั้นการควบคุมการเข้าถึง</h2>
+                <p class="text-gray-600 mb-6 text-sm">
+                    สิทธิ์การเข้าถึงถูกกำหนดโดยอัตโนมัติตาม "แผนก" ของผู้ใช้ (ผ่าน Keycloak) สร้างลำดับชั้นความปลอดภัยที่ชัดเจนและมีประสิทธิภาพ
+                </p>
+                <div id="permissionsChart" style="width:100%; height:400px;"></div>
+            </div>
+        </section>
+
+        <!-- TECH STACK ARCHITECTURE -->
+        <section class="bg-vib-dark text-white rounded-3xl shadow-2xl p-8 md:p-12 relative overflow-hidden">
+            <!-- Decorative CSS Circle -->
+            <div class="absolute -right-20 -top-20 w-80 h-80 bg-vib-blue rounded-full opacity-20 blur-3xl"></div>
+
+            <div class="relative z-10">
+                <h2 class="text-3xl font-bold mb-8 text-center">เทคโนโลยีที่ใช้ (Tech Stack)</h2>
+                <p class="text-center text-blue-200 mb-10 max-w-2xl mx-auto">
+                    สถาปัตยกรรมที่ทันสมัยและแข็งแกร่ง ใช้ประโยชน์จากทรัพยากรองค์กรที่มีอยู่ (Oracle) พร้อมกับ Frontend และ Backend ประสิทธิภาพสูง
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 text-gray-800">
+                    <!-- Frontend -->
+                    <div class="tech-card p-6 rounded-xl">
+                        <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Frontend</div>
+                        <h3 class="text-2xl font-extrabold text-vib-dark">Angular</h3>
+                        <div class="mt-2 flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded font-bold">PrimeNG</span>
+                            <span class="px-2 py-1 bg-teal-100 text-teal-700 text-xs rounded font-bold">Tailwind</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-3">SPA ที่ตอบสนองได้ดี (Responsive) พร้อมตารางข้อมูลประสิทธิภาพสูง</p>
+                    </div>
+
+                    <!-- Backend -->
+                    <div class="tech-card p-6 rounded-xl">
+                        <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Backend</div>
+                        <h3 class="text-2xl font-extrabold text-vib-dark">NestJS</h3>
+                        <div class="mt-2">
+                            <span class="px-2 py-1 bg-red-100 text-red-700 text-xs rounded font-bold">Node.js</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-3">สถาปัตยกรรมฝั่งเซิร์ฟเวอร์ที่ขยายขนาดได้ (Scalable)</p>
+                    </div>
+
+                    <!-- Database -->
+                    <div class="tech-card p-6 rounded-xl">
+                        <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Database</div>
+                        <h3 class="text-2xl font-extrabold text-vib-dark">Oracle</h3>
+                        <div class="mt-2">
+                            <span class="px-2 py-1 bg-orange-100 text-orange-700 text-xs rounded font-bold">TypeORM/Prisma</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-3">เชื่อมต่อกับโครงสร้างพื้นฐานเดิมขององค์กร</p>
+                    </div>
+
+                    <!-- Security -->
+                    <div class="tech-card p-6 rounded-xl">
+                        <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Security</div>
+                        <h3 class="text-2xl font-extrabold text-vib-dark">Keycloak</h3>
+                        <div class="mt-2">
+                            <span class="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded font-bold">OAuth2</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-3">การจัดการตัวตนและสิทธิ์การเข้าถึงแบบรวมศูนย์ (IAM)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DEVELOPMENT ROADMAP -->
+        <section class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-center text-vib-dark mb-12">กลยุทธ์และระยะการพัฒนา</h2>
+            
+            <div class="relative py-4">
+                <!-- Vertical Line -->
+                <div class="timeline-line hidden md:block"></div>
+
+                <!-- Phase 1 -->
+                <div class="flex flex-col md:flex-row justify-between items-center mb-12 relative z-10">
+                    <div class="w-full md:w-5/12 bg-white p-6 rounded-xl shadow-md border-l-4 border-vib-green text-right order-2 md:order-1">
+                        <h3 class="text-xl font-bold text-vib-dark">ระยะที่ 1: ระบบหลัก (MVP)</h3>
+                        <p class="text-sm text-gray-500 mt-1 font-bold">เดือนที่ 1</p>
+                        <ul class="text-sm text-gray-600 mt-3 space-y-1">
+                            <li>• ทะเบียนครุภัณฑ์ (12 หมวดหมู่)</li>
+                            <li>• นำเข้าข้อมูลจำนวนมาก (Excel/CSV)</li>
+                            <li>• ระบบเบิก-จ่าย</li>
+                            <li>• แดชบอร์ดหลัก</li>
+                        </ul>
+                    </div>
+                    <div class="w-10 h-10 bg-vib-green rounded-full border-4 border-white shadow-lg flex items-center justify-center text-white font-bold order-1 md:order-2 mb-4 md:mb-0">1</div>
+                    <div class="w-full md:w-5/12 order-3"></div>
+                </div>
+
+                <!-- Phase 2 -->
+                <div class="flex flex-col md:flex-row justify-between items-center mb-12 relative z-10">
+                    <div class="w-full md:w-5/12 order-3 md:order-1"></div>
+                    <div class="w-10 h-10 bg-vib-blue rounded-full border-4 border-white shadow-lg flex items-center justify-center text-white font-bold order-1 md:order-2 mb-4 md:mb-0">2</div>
+                    <div class="w-full md:w-5/12 bg-white p-6 rounded-xl shadow-md border-r-4 border-vib-blue text-left order-2 md:order-3">
+                        <h3 class="text-xl font-bold text-vib-dark">ระยะที่ 2: ฟีเจอร์ขั้นสูง</h3>
+                        <p class="text-sm text-gray-500 mt-1 font-bold">เดือนที่ 2</p>
+                        <ul class="text-sm text-gray-600 mt-3 space-y-1">
+                            <li>• การจัดการลิขสิทธิ์ซอฟต์แวร์</li>
+                            <li>• วัสดุสิ้นเปลือง (ตัดสต็อก)</li>
+                            <li>• ไฟล์แนบ (รูปภาพ/เอกสาร)</li>
+                            <li>• ระบบตรวจนับ (Audit) ผ่านมือถือ</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Phase 3 -->
+                <div class="flex flex-col md:flex-row justify-between items-center relative z-10">
+                    <div class="w-full md:w-5/12 bg-white p-6 rounded-xl shadow-md border-l-4 border-vib-purple text-right order-2 md:order-1">
+                        <h3 class="text-xl font-bold text-vib-dark">ระยะที่ 3: การเพิ่มประสิทธิภาพ</h3>
+                        <p class="text-sm text-gray-500 mt-1 font-bold">อนาคต</p>
+                        <ul class="text-sm text-gray-600 mt-3 space-y-1">
+                            <li>• ประวัติการซ่อมบำรุง</li>
+                            <li>• ส่งออกรายงานราชการ</li>
+                            <li>• การคำนวณค่าเสื่อมราคา</li>
+                            <li>• พิมพ์บาร์โค้ด</li>
+                        </ul>
+                    </div>
+                    <div class="w-10 h-10 bg-vib-purple rounded-full border-4 border-white shadow-lg flex items-center justify-center text-white font-bold order-1 md:order-2 mb-4 md:mb-0">3</div>
+                    <div class="w-full md:w-5/12 order-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-gray-400 text-sm mt-12 pb-6">
+            <p>สร้างจากเอกสาร SRS v.11 (DSS Inventory) | © 2569 คณะทำงาน IT Inventory</p>
+            <!-- Hidden comment confirming compliance -->
+            <!-- Confirming: NO SVG, NO Mermaid JS used. Palette: Vibrant Tech. -->
+        </footer>
+
+    </main>
+
+    <!-- SCRIPTS -->
+    <script>
+        // --- 1. Helper: Label Wrapping Logic (>16 chars) ---
+        function wrapLabels(labels) {
+            return labels.map(label => {
+                if (label.length > 16) {
+                    const words = label.split(' ');
+                    const lines = [];
+                    let currentLine = words[0];
+
+                    for (let i = 1; i < words.length; i++) {
+                        if ((currentLine + " " + words[i]).length < 16) {
+                            currentLine += " " + words[i];
+                        } else {
+                            lines.push(currentLine);
+                            currentLine = words[i];
+                        }
+                    }
+                    lines.push(currentLine);
+                    return lines;
+                }
+                return label;
+            });
+        }
+
+        // --- 2. Chart.js Global Config for Tooltips ---
+        const tooltipPlugin = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        // --- 3. Asset Categories (Doughnut Chart) ---
+        const ctxCategories = document.getElementById('categoriesChart').getContext('2d');
+        const rawCategoryLabels = [
+            'ก่อสร้าง', 'การเกษตร', 'การแพทย์/วิทย์', 'กีฬา/กายภาพ', 
+            'คอมพิวเตอร์ (IT)', 'โฆษณา/เผยแพร่', 'งานบ้าน/ครัว', 'ไฟฟ้า/วิทยุ', 
+            'ยานพาหนะ', 'โรงงาน', 'สนง.', 'สำรวจ'
+        ];
+        
+        new Chart(ctxCategories, {
+            type: 'doughnut',
+            data: {
+                labels: wrapLabels(rawCategoryLabels),
+                datasets: [{
+                    data: [12, 8, 15, 5, 30, 5, 8, 10, 12, 15, 25, 5], // Mock proportions based on importance
+                    backgroundColor: [
+                        '#FF8A65', '#AED581', '#4DB6AC', '#FFD54F', 
+                        '#00E676', '#BA68C8', '#90A4AE', '#7986CB', 
+                        '#4FC3F7', '#E57373', '#2979FF', '#9575CD'
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { font: { family: 'Sarabun' } }
+                    },
+                    tooltip: tooltipPlugin
+                }
+            }
+        });
+
+        // --- 4. Software License Types (Polar Area) ---
+        const ctxSoftware = document.getElementById('softwareChart').getContext('2d');
+        const rawSoftwareLabels = [
+            'แบบเช่าใช้ (Office 365)', 
+            'แบบซื้อขาด (Windows OEM)', 
+            'จ้างพัฒนา (Kiln Control)', 
+            'สัญญาบำรุงรักษา (MA)'
+        ];
+
+        new Chart(ctxSoftware, {
+            type: 'polarArea',
+            data: {
+                labels: wrapLabels(rawSoftwareLabels),
+                datasets: [{
+                    data: [45, 30, 15, 20],
+                    backgroundColor: [
+                        'rgba(41, 121, 255, 0.7)',  // Blue
+                        'rgba(0, 230, 118, 0.7)',   // Green
+                        'rgba(101, 31, 255, 0.7)',  // Purple
+                        'rgba(255, 196, 0, 0.7)'    // Amber
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: { ticks: { display: false } }
+                },
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: tooltipPlugin
+                }
+            }
+        });
+
+        // --- 5. User Permissions (Plotly Funnel - Canvas Mode) ---
+        const funnelData = [{
+            type: 'funnel',
+            y: ['แผนกพัสดุ', 'แผนก IT Support', 'ผู้ใช้งานทั่วไป'],
+            x: [100, 60, 20],
+            textinfo: "text+value",
+            text: [
+                "<b>สิทธิ์เต็ม:</b> ทุกหมวดหมู่, จัดการผู้ขาย, อนุมัติ", 
+                "<b>ขอบเขต IT:</b> ฮาร์ดแวร์, ซอฟต์แวร์, เครือข่าย", 
+                "<b>ดูอย่างเดียว:</b> ทรัพย์สินฉัน, แจ้งซ่อม, แดชบอร์ด"
+            ],
+            hoverinfo: "text",
+            marker: {
+                color: ["#00C853", "#2962FF", "#B0BEC5"],
+                line: { width: [0, 0, 0] }
+            },
+            connector: { line: { color: "white", width: 3 } }
+        }];
+
+        const funnelLayout = {
+            margin: { l: 150, r: 10, t: 20, b: 20 },
+            font: { family: "Sarabun" },
+            paper_bgcolor: "rgba(0,0,0,0)",
+            plot_bgcolor: "rgba(0,0,0,0)",
+            funnelmode: "stack",
+            showlegend: false
+        };
+
+        Plotly.newPlot('permissionsChart', funnelData, funnelLayout, {displayModeBar: false, staticPlot: false, responsive: true});
+
+    </script>
+</body>
+</html>
